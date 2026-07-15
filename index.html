@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Expressions with HAVE, SPEND, WASTE, STAND, SIT, LIE | Heroica Escuela Naval Militar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1F33;
+    --navy-deep:#071526;
+    --navy-panel:#0F2A45;
+    --brass:#C9A227;
+    --brass-dim:#8a742a;
+    --red:#B23A2E;
+    --red-dim:#7d2c23;
+    --teal:#2E5F5A;
+    --teal-dim:#234845;
+    --cream:#F4F1EA;
+    --cream-dim: rgba(244,241,234,0.66);
+    --ok:#3E7A57;
+    --bad:#B23A2E;
+    --display: 'Big Shoulders Display', sans-serif;
+    --body: 'Source Serif 4', serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--navy-deep);}
+  body{ font-family:var(--body); color:var(--cream); -webkit-font-smoothing:antialiased; overflow:hidden; }
+  ::selection{ background:var(--brass); color:var(--navy-deep); }
+  button{font-family:inherit;}
+
+  .deck{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(201,162,39,0.08), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(244,241,234,0.035) 0px, rgba(244,241,234,0.035) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(90deg, rgba(244,241,234,0.035) 0px, rgba(244,241,234,0.035) 1px, transparent 1px, transparent 42px),
+      linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    overflow:hidden;
+  }
+  .slide{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    padding: clamp(20px,4vw,56px) clamp(20px,6vw,88px) 96px;
+    opacity:0; visibility:hidden; transform: translateY(14px);
+    transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+    overflow-y:auto;
+  }
+  .slide.active{ opacity:1; visibility:visible; transform:translateY(0); transition: opacity .45s ease, transform .45s ease; z-index:2; }
+  .slide::-webkit-scrollbar{width:8px;}
+  .slide::-webkit-scrollbar-thumb{background:rgba(201,162,39,0.3); border-radius:4px;}
+
+  .eyebrow{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--brass); display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .eyebrow .line{flex:0 0 28px; height:1px; background:var(--brass-dim);}
+  h1,h2,h3{font-family:var(--display); font-weight:700; margin:0; letter-spacing:.01em;}
+
+  .compass{ position:absolute; width:220px; height:220px; opacity:.14; pointer-events:none; animation: spin 90s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){ .compass{animation:none;} }
+
+  /* SLIDE 1 title */
+  .s-title{ justify-content:center; align-items:flex-start; position:relative; }
+  .s-title .compass{ top:-40px; right:-40px; }
+  .crest-eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--cream-dim); margin-bottom:18px; }
+  .kicker{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin-bottom:14px; }
+  .title-main{ font-size:clamp(30px,5.6vw,72px); line-height:1.04; color:var(--cream); max-width:17ch; }
+  .title-main em{ font-style:normal; color:var(--brass); }
+  .title-rule{ margin-top:26px; width:min(560px,80%); height:10px; position:relative; }
+  .title-rule::before{ content:""; position:absolute; left:0; right:0; top:4px; height:1px; background:var(--brass-dim); }
+  .title-rule .ticks{ position:absolute; inset:0; display:flex; justify-content:space-between; }
+  .title-rule .ticks span{ width:1px; height:10px; background:var(--brass-dim); }
+  .subtitle{ margin-top:22px; font-family:var(--body); font-size:clamp(15px,2vw,20px); color:var(--cream-dim); max-width:52ch; font-style:italic; }
+  .preview-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:34px; }
+  .pill{ font-family:var(--mono); font-size:12px; letter-spacing:.06em; padding:8px 16px; border-radius:20px; border:1px solid; }
+  .pill.resource{ color:var(--brass); border-color:var(--brass-dim); }
+  .pill.have{ color:#e18d81; border-color:var(--red-dim); }
+  .pill.posture{ color:#7fbfae; border-color:var(--teal-dim); }
+
+  .slide h2.headline{ font-size:clamp(24px,3.6vw,40px); color:var(--cream); max-width:24ch; }
+  .slide .dek{ font-family:var(--body); color:var(--cream-dim); max-width:66ch; font-size:clamp(14px,1.6vw,17px); margin-top:10px; }
+  .kw{ color:var(--brass); font-weight:700; }
+  .corner-legend{ position:absolute; top:22px; right:clamp(20px,6vw,88px); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--cream-dim); }
+  .corner-legend .kw{ font-weight:700; }
+
+  /* pattern group blocks (slides 2 & 3) */
+  .group{ margin-top:24px; }
+  .group-head{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .group-tag{ font-family:var(--mono); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:4px 11px; border-radius:2px; }
+  .group-tag.resource{ background:var(--brass); color:var(--navy-deep); }
+  .group-tag.have{ background:var(--red); color:var(--cream); }
+  .group-tag.posture{ background:var(--teal); color:var(--cream); }
+  .formula{ font-family:var(--mono); font-size:13px; color:var(--cream-dim); }
+  .formula strong{ color:var(--cream); }
+
+  .example-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:12px; margin-bottom:18px; }
+  .ex-card{ background:var(--navy-panel); border:1px solid rgba(244,241,234,0.1); border-radius:3px; padding:14px 16px; display:flex; flex-direction:column; gap:7px; }
+  .ex-card .sentence{ font-family:var(--body); font-size:15.5px; color:var(--cream); line-height:1.4; }
+  .play-btn{ align-self:flex-start; display:inline-flex; align-items:center; gap:7px; background:transparent; border:1px solid var(--brass-dim); color:var(--brass);
+    font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:6px 11px; border-radius:2px; cursor:pointer; transition:.2s; }
+  .play-btn:hover, .play-btn:focus-visible{ background:var(--brass); color:var(--navy-deep); outline:none; }
+  .play-btn svg{ width:12px; height:12px; fill:currentColor; }
+
+  .note-box{ margin-top:6px; font-family:var(--mono); font-size:12.5px; color:var(--cream-dim); border-left:3px solid var(--red-dim); padding:8px 14px; background:rgba(178,58,46,0.07); }
+  .mnemonic{ margin-top:26px; font-family:var(--display); font-size:clamp(17px,2.2vw,24px); color:var(--cream); border-left:3px solid var(--brass); padding-left:16px; }
+  .mnemonic span{ color:var(--brass); }
+
+  /* quiz (slide 4) */
+  .quiz-wrap{ margin-top:22px; max-width:720px; }
+  .quiz-progress{ font-family:var(--mono); font-size:12px; color:var(--cream-dim); margin-bottom:10px; }
+  .quiz-card{ background:var(--navy-panel); border:1px solid rgba(244,241,234,0.12); border-radius:4px; padding:24px 26px; }
+  .quiz-prompt{ font-family:var(--body); font-size:14.5px; color:var(--cream-dim); margin-bottom:6px; }
+  .quiz-phrase{ font-family:var(--body); font-size:clamp(17px,2.4vw,21px); color:var(--cream); margin-bottom:20px; line-height:1.5; }
+  .quiz-phrase .blank{ font-family:var(--mono); color:var(--brass); }
+  .quiz-options{ display:flex; gap:14px; flex-wrap:wrap; }
+  .quiz-opt{ font-family:var(--mono); font-size:14.5px; letter-spacing:.02em; padding:11px 20px; background:transparent; border:1.5px solid rgba(244,241,234,0.3); color:var(--cream); border-radius:3px; cursor:pointer; transition:.15s; }
+  .quiz-opt:hover:not(:disabled){ border-color:var(--brass); color:var(--brass); }
+  .quiz-opt:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .quiz-opt.correct{ background:var(--ok); border-color:var(--ok); color:var(--cream); }
+  .quiz-opt.wrong{ background:var(--bad); border-color:var(--bad); color:var(--cream); }
+  .quiz-opt:disabled{ cursor:default; }
+  .quiz-feedback{ margin-top:16px; min-height:24px; font-family:var(--body); font-size:14px; color:var(--cream-dim); }
+  .quiz-feedback strong{ color:var(--brass); }
+  .quiz-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:20px; flex-wrap:wrap; gap:10px; }
+  .quiz-score{ font-family:var(--mono); font-size:12.5px; color:var(--cream-dim); }
+  .btn-next{ font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; background:var(--brass); color:var(--navy-deep); border:none; padding:10px 20px; border-radius:2px; cursor:pointer; opacity:0; pointer-events:none; transition:.2s; }
+  .btn-next.show{ opacity:1; pointer-events:auto; }
+  .quiz-done{ text-align:center; padding:30px 10px; }
+  .quiz-done .big{ font-family:var(--display); font-size:44px; color:var(--brass); }
+  .btn-retry{ margin-top:16px; font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; background:transparent; border:1px solid var(--brass); color:var(--brass); padding:9px 18px; border-radius:2px; cursor:pointer; }
+
+  /* sort game (slide 5) */
+  .sort-wrap{ margin-top:20px; display:flex; flex-direction:column; gap:18px; }
+  .sort-deck{ display:flex; flex-wrap:wrap; gap:10px; min-height:52px; }
+  .chip{ font-family:var(--mono); font-size:13px; padding:9px 14px; border-radius:20px; background:var(--navy-panel); border:1.5px solid rgba(244,241,234,0.28); color:var(--cream); cursor:pointer; transition:.15s; }
+  .chip:hover:not(:disabled){ border-color:var(--brass); }
+  .chip.selected{ background:var(--brass); color:var(--navy-deep); border-color:var(--brass); }
+  .chip:disabled{ opacity:.3; cursor:default; text-decoration:line-through; }
+  .shake{ animation:shake .32s; border-color:var(--bad) !important; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+  .lockers{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:900px){ .lockers{ grid-template-columns:1fr; } }
+  .locker{ border:2px dashed rgba(244,241,234,0.25); border-radius:4px; padding:14px; min-height:150px; display:flex; flex-direction:column; gap:7px; cursor:pointer; transition:.15s; }
+  .locker:hover{ border-color:var(--brass); }
+  .locker .locker-title{ font-family:var(--display); font-size:15px; letter-spacing:.03em; margin-bottom:4px; }
+  .locker.resourceloc{ border-color:rgba(201,162,39,0.4); } .locker.resourceloc .locker-title{ color:var(--brass); }
+  .locker.haveloc{ border-color:rgba(178,58,46,0.5); } .locker.haveloc .locker-title{ color:#e18d81; }
+  .locker.postureloc{ border-color:rgba(46,95,90,0.55); } .locker.postureloc .locker-title{ color:#7fbfae; }
+  .locker-item{ font-family:var(--mono); font-size:12.5px; color:var(--cream-dim); }
+  .sort-status{ font-family:var(--mono); font-size:12.5px; color:var(--cream-dim); }
+  .sort-done{ text-align:center; padding:14px; }
+  .sort-done .big{ font-family:var(--display); font-size:32px; color:var(--brass); }
+
+  .nav-bar{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:20px; z-index:20;
+    background:rgba(7,21,38,0.7); backdrop-filter:blur(6px); padding:10px 18px; border-radius:30px; border:1px solid rgba(244,241,234,0.12); }
+  .nav-btn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--brass-dim); background:transparent; color:var(--brass); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.15s; }
+  .nav-btn:hover:not(:disabled), .nav-btn:focus-visible{ background:var(--brass); color:var(--navy-deep); outline:none; }
+  .nav-btn:disabled{ opacity:.25; cursor:default; }
+  .nav-btn svg{ width:14px; height:14px; fill:currentColor; }
+  .dots{ display:flex; gap:8px; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:rgba(244,241,234,0.28); border:none; cursor:pointer; padding:0; }
+  .dot.active{ background:var(--brass); width:20px; border-radius:5px; transition:.2s; }
+  .dot:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+
+  @media (max-width:520px){ .nav-bar{ gap:12px; padding:8px 14px; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 3.5v17l16-8.5-16-8.5z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15.5 4l-8 8 8 8 1.4-1.4L10.3 12l6.6-6.6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M8.5 4l8 8-8 8-1.4-1.4L13.1 12 6.5 5.4z"/></symbol>
+</svg>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1 — TITLE -->
+  <section class="slide s-title active" data-slide="0">
+    <svg class="compass" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#C9A227" stroke-width="0.6"/>
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#C9A227" stroke-width="0.4"/>
+      <g stroke="#C9A227" stroke-width="0.6">
+        <line x1="50" y1="4" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="96"/>
+        <line x1="4" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="96" y2="50"/>
+      </g>
+      <polygon points="50,14 56,50 50,86 44,50" fill="#C9A227" opacity="0.55"/>
+    </svg>
+    <div class="crest-eyebrow">Heroica Escuela Naval Militar</div>
+    <div class="kicker">English Language Instruction — Grammar Briefing</div>
+    <h1 class="title-main">Expressions with <em>HAVE, SPEND, WASTE, STAND, SIT, LIE</em></h1>
+    <div class="title-rule"><div class="ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <p class="subtitle">Six verbs, one signal: what comes next goes straight to the <strong>–ING</strong> form — never "to + verb".</p>
+    <div class="preview-row">
+      <span class="pill resource">SPEND · WASTE — time / money</span>
+      <span class="pill have">HAVE — trouble / difficulty / a hard time</span>
+      <span class="pill posture">SIT · STAND · LIE — posture + action</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — GROUP: SPEND/WASTE + HAVE -->
+  <section class="slide" data-slide="1">
+    <div class="corner-legend"><span class="kw">bold</span> = grammar keyword</div>
+    <div class="eyebrow"><span class="line"></span>BEARING 2 / 5</div>
+    <h2 class="headline">Effort & Resources — SPEND, WASTE, HAVE</h2>
+    <p class="dek">These three verbs describe what time, money, or effort costs you — and all three connect straight to <span class="kw">–ING</span>, no "to" in between.</p>
+
+    <div class="group">
+      <div class="group-head"><span class="group-tag resource">Spend · Waste</span>
+        <span class="formula">SUBJECT + <strong>spend/waste</strong> + time/money + <strong>–ING</strong></span>
+      </div>
+      <div class="example-grid" id="grid-resource"></div>
+    </div>
+
+    <div class="group">
+      <div class="group-head"><span class="group-tag have">Have</span>
+        <span class="formula">SUBJECT + <strong>have</strong> (a) trouble / difficulty / a hard time + <strong>–ING</strong></span>
+      </div>
+      <div class="example-grid" id="grid-have"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — GROUP: SIT/STAND/LIE -->
+  <section class="slide" data-slide="2">
+    <div class="corner-legend"><span class="kw">bold</span> = grammar keyword</div>
+    <div class="eyebrow"><span class="line"></span>BEARING 3 / 5</div>
+    <h2 class="headline">Posture & Simultaneous Action — SIT, STAND, LIE</h2>
+    <p class="dek">These three describe a body position <strong>while</strong> something else happens — the –ING word names the second action.</p>
+
+    <div class="group">
+      <div class="group-head"><span class="group-tag posture">Sit · Stand · Lie</span>
+        <span class="formula">SUBJECT + <strong>sit/stand/lie</strong> + <strong>–ING</strong></span>
+      </div>
+      <div class="example-grid" id="grid-posture"></div>
+    </div>
+
+    <div class="note-box">Careful: <strong>lie</strong> (recline) is irregular — lie → lay → lain. Don't confuse it with <strong>lie</strong> (tell an untruth) — lie → lied → lied.</div>
+    <div class="mnemonic">Six verbs, zero "to": <span>spend, waste, have (a hard time), sit, stand, lie</span> — all go straight to –ING.</div>
+  </section>
+
+  <!-- SLIDE 4 — DRILL 1: QUIZ -->
+  <section class="slide" data-slide="3">
+    <div class="eyebrow"><span class="line"></span>BEARING 4 / 5</div>
+    <h2 class="headline">Drill 1 — Complete the Sentence</h2>
+    <p class="dek">Choose the form that correctly follows the verb.</p>
+    <div class="quiz-wrap" id="quiz-wrap"></div>
+  </section>
+
+  <!-- SLIDE 5 — DRILL 2: SORT -->
+  <section class="slide" data-slide="4">
+    <div class="eyebrow"><span class="line"></span>BEARING 5 / 5</div>
+    <h2 class="headline">Drill 2 — Sort the Reports</h2>
+    <p class="dek">Select a phrase, then click the locker where it belongs.</p>
+    <div class="sort-wrap" id="sort-wrap"></div>
+  </section>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btn-prev" aria-label="Previous slide"><svg><use href="#i-prev"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="btn-next" aria-label="Next slide"><svg><use href="#i-next"/></svg></button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function speak(text){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function playBtn(phrase){
+    return '<button class="play-btn" type="button" data-phrase="'+phrase.replace(/"/g,'&quot;')+'">'+
+           '<svg><use href="#i-play"/></svg> Hear it</button>';
+  }
+
+  /* ---------------- example data ---------------- */
+  var resourceExamples = [
+    { s:'The cadets <span class="kw">spent</span> the whole afternoon <span class="kw">cleaning</span> their rifles.' },
+    { s:"Don't <span class=\"kw\">waste</span> your liberty weekend <span class=\"kw\">sleeping</span> in the barracks." },
+    { s:'We <span class="kw">spent</span> three hours <span class="kw">polishing</span> our boots for inspection.' }
+  ];
+  var haveExamples = [
+    { s:'The new recruits <span class="kw">had</span> a hard time <span class="kw">keeping</span> formation.' },
+    { s:'He <span class="kw">had</span> trouble <span class="kw">memorizing</span> the naval code.' },
+    { s:'She <span class="kw">had</span> difficulty <span class="kw">reading</span> the chart in the dark.' }
+  ];
+  var postureExamples = [
+    { s:'The officer <span class="kw">stood</span> <span class="kw">watching</span> the ships leave port.' },
+    { s:'The sailor <span class="kw">sat</span> <span class="kw">writing</span> letters to his family.' },
+    { s:'The cadets <span class="kw">lay</span> <span class="kw">listening</span> to the captain\'s briefing on deck.' }
+  ];
+  function plain(html){ var d=document.createElement('div'); d.innerHTML=html; return d.textContent; }
+  function fillGrid(id, items){
+    document.getElementById(id).innerHTML = items.map(function(it){
+      return '<div class="ex-card"><div class="sentence">'+it.s+'</div>'+ playBtn(plain(it.s)) +'</div>';
+    }).join('');
+  }
+  fillGrid('grid-resource', resourceExamples);
+  fillGrid('grid-have', haveExamples);
+  fillGrid('grid-posture', postureExamples);
+
+  /* ---------------- Quiz (Drill 1) ---------------- */
+  var quizData = [
+    { pre:'She spent an hour', opts:['to iron','ironing'], answer:'ironing', post:'her uniform.', note:'SPEND + time + –ING — never "to iron".' },
+    { pre:"Don't waste time", opts:['to make','making'], answer:'making', post:'excuses.', note:'WASTE + time + –ING.' },
+    { pre:'He had a hard time', opts:['to understand','understanding'], answer:'understanding', post:'the ranking system.', note:'HAVE a hard time + –ING.' },
+    { pre:'The guard stood', opts:['to watch','watching'], answer:'watching', post:'the harbor entrance.', note:'STAND + –ING for the action happening during that posture.' },
+    { pre:'They sat', opts:['to review','reviewing'], answer:'reviewing', post:'their reports before the inspection.', note:'SIT + –ING.' },
+    { pre:'The sailors lay', opts:['to talk','talking'], answer:'talking', post:'under the stars during the watch.', note:'LIE + –ING (lie–lay–lain, the "recline" verb).' },
+    { pre:'We spent the weekend', opts:['to study','studying'], answer:'studying', post:'for the exam.', note:'SPEND + time + –ING.' },
+    { pre:'The cadet had trouble', opts:['to tie','tying'], answer:'tying', post:'the knots correctly.', note:'HAVE trouble + –ING.' }
+  ];
+  var qIndex = 0, qScore = 0;
+  var quizWrap = document.getElementById('quiz-wrap');
+
+  function renderQuiz(){
+    if(qIndex >= quizData.length){
+      quizWrap.innerHTML =
+        '<div class="quiz-card quiz-done">'+
+          '<div class="big">'+qScore+' / '+quizData.length+'</div>'+
+          '<p class="dek" style="margin:8px auto 0;">Report complete. That\'s your score for Drill 1.</p>'+
+          '<button class="btn-retry" id="quiz-retry" type="button">Run drill again</button>'+
+        '</div>';
+      document.getElementById('quiz-retry').addEventListener('click', function(){ qIndex=0; qScore=0; renderQuiz(); });
+      return;
+    }
+    var q = quizData[qIndex];
+    quizWrap.innerHTML =
+      '<div class="quiz-progress">QUESTION '+(qIndex+1)+' OF '+quizData.length+'</div>'+
+      '<div class="quiz-card">'+
+        '<div class="quiz-prompt">Complete the sentence:</div>'+
+        '<div class="quiz-phrase">'+q.pre+' <span class="blank">____</span> '+q.post+'</div>'+
+        '<div class="quiz-options">'+
+          q.opts.map(function(o){ return '<button class="quiz-opt" type="button" data-word="'+o+'">'+o+'</button>'; }).join('')+
+        '</div>'+
+        '<div class="quiz-feedback" aria-live="polite"></div>'+
+        '<div class="quiz-footer">'+
+          '<div class="quiz-score">SCORE: '+qScore+' / '+quizData.length+'</div>'+
+          '<button class="btn-next" type="button" id="quiz-next">Next question</button>'+
+        '</div>'+
+      '</div>';
+
+    var opts = quizWrap.querySelectorAll('.quiz-opt');
+    var feedback = quizWrap.querySelector('.quiz-feedback');
+    var nextBtn = document.getElementById('quiz-next');
+
+    opts.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        opts.forEach(function(b){ b.disabled = true; });
+        var chosen = btn.getAttribute('data-word');
+        var fullSentence = q.pre+' '+q.answer+' '+q.post;
+        if(chosen === q.answer){
+          btn.classList.add('correct'); qScore++;
+          feedback.innerHTML = '<strong>Correct.</strong> '+q.note;
+        }else{
+          btn.classList.add('wrong');
+          opts.forEach(function(b){ if(b.getAttribute('data-word')===q.answer) b.classList.add('correct'); });
+          feedback.innerHTML = '<strong>Not quite.</strong> '+q.note;
+        }
+        speak(fullSentence);
+        nextBtn.classList.add('show');
+      });
+    });
+    nextBtn.addEventListener('click', function(){ qIndex++; renderQuiz(); });
+  }
+  renderQuiz();
+
+  /* ---------------- Sort game (Drill 2) ---------------- */
+  var sortData = [
+    { text:'spent two hours cleaning weapons', cat:'resource' },
+    { text:'wasted his pay buying souvenirs', cat:'resource' },
+    { text:'spent the night studying charts', cat:'resource' },
+    { text:'wasted no time responding to the alarm', cat:'resource' },
+    { text:'had trouble reading the compass', cat:'have' },
+    { text:'had a hard time staying awake on watch', cat:'have' },
+    { text:'had difficulty following the drill commands', cat:'have' },
+    { text:'had trouble tying the knot', cat:'have' },
+    { text:'stood guarding the entrance', cat:'posture' },
+    { text:'sat writing in his logbook', cat:'posture' },
+    { text:'lay resting after the drill', cat:'posture' },
+    { text:'stood saluting the flag', cat:'posture' }
+  ];
+  var sortState = sortData.map(function(d,i){ return { id:i, text:d.text, cat:d.cat, placed:false }; });
+  var selectedChip = null;
+  var sortCorrect = 0, sortMistakes = 0;
+  var sortWrap = document.getElementById('sort-wrap');
+  var lockerMeta = {
+    resource:{ id:'locker-resource', cls:'resourceloc', title:'Spend / Waste Locker' },
+    have:{ id:'locker-have', cls:'haveloc', title:'Have (Trouble) Locker' },
+    posture:{ id:'locker-posture', cls:'postureloc', title:'Sit / Stand / Lie Locker' }
+  };
+
+  function renderSort(){
+    var remaining = sortState.filter(function(d){ return !d.placed; });
+
+    var deckHtml = remaining.map(function(d){
+      return '<button class="chip" type="button" data-id="'+d.id+'">'+d.text+'</button>';
+    }).join('') || '<span class="sort-status">Deck empty.</span>';
+
+    var lockersHtml = ['resource','have','posture'].map(function(cat){
+      var meta = lockerMeta[cat];
+      var placed = sortState.filter(function(d){ return d.placed && d.cat===cat; });
+      return '<div class="locker '+meta.cls+'" id="'+meta.id+'" tabindex="0" role="button" aria-label="Place selected phrase in '+meta.title+'">'+
+        '<div class="locker-title">'+meta.title+'</div>'+
+        placed.map(function(d){ return '<div class="locker-item">✓ '+d.text+'</div>'; }).join('')+
+      '</div>';
+    }).join('');
+
+    var placedCount = sortState.filter(function(d){ return d.placed; }).length;
+    sortWrap.innerHTML =
+      '<div class="sort-status">SORTED: '+placedCount+' / '+sortState.length+' &nbsp;·&nbsp; CORRECT: '+sortCorrect+' &nbsp;·&nbsp; MISSES: '+sortMistakes+'</div>'+
+      '<div class="sort-deck" id="sort-deck">'+deckHtml+'</div>'+
+      '<div class="lockers">'+lockersHtml+'</div>';
+
+    if(remaining.length === 0){
+      sortWrap.innerHTML += '<div class="sort-done"><div class="big">'+sortCorrect+' / '+sortState.length+'</div>'+
+        '<p class="dek" style="margin:6px auto 0;">All reports filed.</p>'+
+        '<button class="btn-retry" id="sort-retry" type="button">Reset deck</button></div>';
+      document.getElementById('sort-retry').addEventListener('click', function(){
+        sortState.forEach(function(d){ d.placed=false; });
+        sortCorrect=0; sortMistakes=0; selectedChip=null; renderSort();
+      });
+    }
+
+    sortWrap.querySelectorAll('.chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        sortWrap.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+        var id = chip.getAttribute('data-id');
+        if(selectedChip === id){ selectedChip = null; }
+        else{ selectedChip = id; chip.classList.add('selected'); }
+      });
+    });
+
+    function tryPlace(cat, lockerEl){
+      if(selectedChip === null) return;
+      var item = sortState.find(function(d){ return String(d.id) === String(selectedChip); });
+      if(!item) return;
+      if(item.cat === cat){
+        item.placed = true; sortCorrect++; selectedChip = null; renderSort();
+      }else{
+        sortMistakes++;
+        var chipEl = sortWrap.querySelector('.chip[data-id="'+item.id+'"]');
+        if(chipEl){ chipEl.classList.add('shake'); setTimeout(function(){ chipEl && chipEl.classList.remove('shake'); }, 320); }
+        lockerEl.classList.add('shake');
+        setTimeout(function(){ lockerEl.classList.remove('shake'); }, 320);
+      }
+    }
+
+    ['resource','have','posture'].forEach(function(cat){
+      var el = document.getElementById(lockerMeta[cat].id);
+      el.addEventListener('click', function(){ tryPlace(cat, this); });
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tryPlace(cat, this); }
+      });
+    });
+  }
+  renderSort();
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.play-btn');
+    if(btn){ speak(btn.getAttribute('data-phrase')); }
+  });
+
+  /* ---------------- deck navigation ---------------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('dots');
+  var current = 0;
+
+  slides.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.className = 'dot' + (i===0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Go to slide '+(i+1));
+    d.addEventListener('click', function(){ goTo(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dotEls = Array.prototype.slice.call(dotsWrap.children);
+  var btnPrev = document.getElementById('btn-prev');
+  var btnNext = document.getElementById('btn-next');
+
+  function goTo(i){
+    if(i < 0 || i >= slides.length) return;
+    slides[current].classList.remove('active');
+    dotEls[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    dotEls[current].classList.add('active');
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === slides.length - 1;
+  }
+  btnPrev.addEventListener('click', function(){ goTo(current-1); });
+  btnNext.addEventListener('click', function(){ goTo(current+1); });
+  btnPrev.disabled = true;
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight') goTo(current+1);
+    if(e.key === 'ArrowLeft') goTo(current-1);
+  });
+
+  var touchX = null;
+  document.addEventListener('touchstart', function(e){ touchX = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 60){ dx < 0 ? goTo(current+1) : goTo(current-1); }
+    touchX = null;
+  }, {passive:true});
+
+})();
+</script>
+</body>
+</html>
